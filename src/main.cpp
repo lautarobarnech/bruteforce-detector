@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <map>
 
 int main(int argc, char* argv[]) {
 
@@ -18,6 +19,7 @@ int main(int argc, char* argv[]) {
 
     std::string linea;
     int contador = 0;
+    std::map<std::string, int> intentosPorIp;
     while (std::getline(archivo, linea)) {
         if ((linea.find("]: Failed password for ") != std::string::npos) ||                   // Intento fallido de contraseña (password o keyboard-interactive): suma 1
             (linea.find("]: Failed keyboard-interactive/pam for ") != std::string::npos)) {   
@@ -29,7 +31,7 @@ int main(int argc, char* argv[]) {
             size_t fin = linea.find(" ", inicio);
             int largo = fin - inicio;
             std::string ip = linea.substr(inicio, largo);
-            std::cout << ip << "\n";
+            intentosPorIp[ip]++;
 
         } else if ((linea.find("]: message repeated ") != std::string::npos) &&               // rsyslog juntó varios intentos iguales: "message repeated N times"
                    (linea.find("[ Failed password for ") != std::string::npos)) {
@@ -47,6 +49,10 @@ int main(int argc, char* argv[]) {
             int n = std::stoi(resto); 
             contador += n;
         }
+    }
+    
+    for (const auto& par : intentosPorIp) {
+        std::cout << par.first << ": " << par.second << "\n";
     }
     
     std::cout << "Intentos Fallidos: " << contador << "\n";
