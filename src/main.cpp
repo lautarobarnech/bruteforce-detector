@@ -3,6 +3,16 @@
 #include <string>
 #include <map>
 
+
+std::string sacarIp(const std::string& linea, const std::string& marca) {
+    const size_t pos = linea.find(marca);
+    const size_t inicio = pos + marca.size(); 
+    const size_t fin = linea.find(" ", inicio);
+    int largo = fin - inicio;
+    return linea.substr(inicio, largo);
+}
+
+
 int main(int argc, char* argv[]) {
 
     if (argc < 2 ) {
@@ -28,11 +38,7 @@ int main(int argc, char* argv[]) {
 
             contador++;
             // Sacar la IP: está entre "from " y el próximo espacio
-            size_t pos = linea.find("from ");                                                
-            size_t inicio = pos + 5;
-            size_t fin = linea.find(" ", inicio);
-            int largo = fin - inicio;
-            std::string ip = linea.substr(inicio, largo);
+            std::string ip = sacarIp(linea, "from ");
             intentosPorIp[ip]++;
 
         } else if ((linea.find("]: message repeated ") != std::string::npos) &&               
@@ -47,11 +53,7 @@ int main(int argc, char* argv[]) {
             contador += n;
 
             // Sacar la IP: está entre "from " y el próximo espacio
-            size_t posFrom = linea.find("from ");
-            size_t inicio = posFrom + 5;
-            size_t fin = linea.find(" ", inicio);
-            int largo = fin - inicio;
-            std::string ip = linea.substr(inicio, largo);
+            std::string ip = sacarIp(linea, "from ");
             intentosPorIp[ip] += n;
         
         } else if ((linea.find("]: PAM ") != std::string::npos) &&                            
@@ -65,11 +67,7 @@ int main(int argc, char* argv[]) {
             contador += n;
 
             // Sacar la IP: está entre "rhost=" y el próximo espacio
-            size_t posRhost = linea.find("rhost=");
-            size_t inicio = posRhost + 6;
-            size_t fin = linea.find(" ", inicio);
-            int largo = fin - inicio;
-            std::string ip = linea.substr(inicio, largo);
+            std::string ip = sacarIp(linea, "rhost=");
             intentosPorIp[ip] += n;
         }
     }
