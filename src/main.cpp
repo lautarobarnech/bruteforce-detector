@@ -40,6 +40,13 @@ int main(int argc, char* argv[]) {
             std::string resto = linea.substr(pos + 9); 
             int n = std::stoi(resto); 
             contador += n;
+            
+            size_t posFrom = linea.find("from ");
+            size_t inicio = posFrom + 5;
+            size_t fin = linea.find(" ", inicio);
+            int largo = fin - inicio;
+            std::string ip = linea.substr(inicio, largo);
+            intentosPorIp[ip] += n;
         
         } else if ((linea.find("]: PAM ") != std::string::npos) &&                            // PAM avisa que hubo N fallos más en la misma conexión
                    (linea.find(" more authentication failures") != std::string::npos)) {
@@ -54,7 +61,7 @@ int main(int argc, char* argv[]) {
     for (const auto& par : intentosPorIp) {
         std::cout << par.first << ": " << par.second << "\n";
     }
-    
+
     std::cout << "Intentos Fallidos: " << contador << "\n";
     return 0;
 
