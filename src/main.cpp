@@ -27,10 +27,18 @@ int main(int argc, char* argv[]) {
         } else if ((linea.find("]: message repeated ") != std::string::npos) && 
                    (linea.find("[ Failed password for ") != std::string::npos)) {
                     
-                    size_t pos = linea.find("repeated ");
-                    std::string resto = linea.substr(pos + 9); 
-                    int n = std::stoi(resto); 
-                    contador += n;
+            size_t pos = linea.find("repeated ");
+            std::string resto = linea.substr(pos + 9); 
+            int n = std::stoi(resto); 
+            contador += n;
+        
+        } else if ((linea.find("]: PAM ") != std::string::npos) && 
+                    (linea.find(" more authentication failures") != std::string::npos)) {
+                    
+            size_t pos = linea.find("PAM ");
+            std::string resto = linea.substr(pos + 4); 
+            int n = std::stoi(resto); 
+            contador += n;
         }
     }
     
