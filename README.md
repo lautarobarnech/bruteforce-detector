@@ -6,9 +6,14 @@ Detector de ataques de fuerza bruta por SSH, escrito en C++.
 
 ## Estado actual
 
-Hoy el programa lee un archivo de log de SSH y **cuenta el total de intentos fallidos de contraseña**. Reconoce los formatos reales más comunes de OpenSSH (ver [Entrada](#entrada)) y no se deja engañar por nombres de usuario manipulados.
+Hoy el programa lee un archivo de log de SSH y:
 
-Todavía **no** separa los intentos por IP, no analiza la hora de cada intento y no detecta logins exitosos. Eso es el objetivo de las próximas versiones (ver [Objetivo](#objetivo)).
+- **cuenta el total de intentos fallidos de contraseña**, y
+- **los agrupa por IP**: muestra cuántos intentos vinieron de cada dirección.
+
+Reconoce los formatos reales más comunes de OpenSSH (ver [Entrada](#entrada)) y no se deja engañar por nombres de usuario manipulados.
+
+Todavía **no** analiza la hora de cada intento (no aplica la ventana de tiempo), no marca IPs como sospechosas según un umbral y no detecta logins exitosos. Eso es el objetivo de las próximas versiones (ver [Objetivo](#objetivo)).
 
 ## Cómo compilar y usar
 
@@ -27,8 +32,13 @@ Usar:
 Salida actual:
 
 ```
+192.0.2.10: 2
+198.51.100.7: 4
+203.0.113.5: 7
 Intentos Fallidos: 13
 ```
+
+Cada línea muestra una IP y la cantidad de intentos fallidos que vinieron de ella, ordenadas por IP. La última línea es el total. La suma de todas las IPs siempre tiene que coincidir con el total.
 
 Si no se indica ningún archivo, el programa muestra cómo se usa. Si el archivo no existe o no se puede abrir, muestra un error. En los dos casos termina con código de salida 1.
 
@@ -44,6 +54,8 @@ El programa cuenta estas líneas:
 | `Failed keyboard-interactive/pam for ...` | 1 |
 | `message repeated N times: [ Failed password for ... ]` | N |
 | `PAM N more authentication failures; ...` | N |
+
+La IP se toma del texto que sigue a `from ` (en los mensajes de `sshd`) o a `rhost=` (en los mensajes de PAM), hasta el próximo espacio.
 
 El resto de las líneas se ignora, por ejemplo: `Accepted password`, `Failed publickey`, `Failed none`, `Invalid user`, tareas de `CRON` o mensajes de otros programas.
 
@@ -61,13 +73,13 @@ Si el programa buscara `Failed password` en cualquier parte de la línea, contar
 
 La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno:
 
-| Archivo | Contenido | Resultado esperado |
-|---|---|---|
-| `auth.log` | ataque corto, usuario que se equivoca, atacante lento | 13 |
-| `vacio.log` | archivo vacío | 0 |
-| `sin_ataques.log` | 4 días de actividad normal | 0 |
-| `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 |
-| `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 |
+| Archivo | Contenido | Total esperado | Por IP |
+|---|---|---|---|
+| `auth.log` | ataque corto, usuario que se equivoca, atacante lento | 13 | 192.0.2.10: 2 · 198.51.100.7: 4 · 203.0.113.5: 7 |
+| `vacio.log` | archivo vacío | 0 | (ninguna) |
+| `sin_ataques.log` | 4 días de actividad normal | 0 | (ninguna) |
+| `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 | 192.0.2.77: 27 · 198.51.100.7: 250 · 203.0.113.5: 400 · 203.0.113.99: 100 |
+| `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 | 198.51.100.7: 21 · 203.0.113.5: 20 · 203.0.113.99: 37 |
 
 ## Limitaciones conocidas
 
@@ -122,11 +134,12 @@ Total: 1 IP sospechosa
 
 ## Próximas mejoras
 
-1. Contar los intentos fallidos por IP.
+1. ~~Contar los intentos fallidos por IP.~~ Hecho.
 2. Leer la fecha y hora de cada intento y aplicar la ventana de tiempo.
-3. Detectar logins exitosos posteriores (posible compromiso).
-4. Recibir el umbral y la ventana por argumentos.
-5. Probar con un log real.
-6. Tests automáticos.
-7. Soporte para logs de Apache y nginx.
-8. Salida en formato JSON.
+3. Marcar como sospechosas las IPs que superan el umbral.
+4. Detectar logins exitosos posteriores (posible compromiso).
+5. Recibir el umbral y la ventana por argumentos.
+6. Probar con un log real.
+7. Tests automáticos.
+8. Soporte para logs de Apache y nginx.
+9. Salida en formato JSON.
