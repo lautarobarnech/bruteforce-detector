@@ -55,7 +55,10 @@ El programa cuenta estas líneas:
 | `message repeated N times: [ Failed password for ... ]` | N |
 | `PAM N more authentication failures; ...` | N |
 
-La IP se toma del texto que sigue a `from ` (en los mensajes de `sshd`) o a `rhost=` (en los mensajes de PAM), hasta el próximo espacio.
+La IP se toma del texto que sigue a la **última**
+aparición de `from ` (en los mensajes de `sshd`)
+o de `rhost=` (en los mensajes de PAM), hasta el
+próximo espacio.
 
 El resto de las líneas se ignora, por ejemplo: `Accepted password`, `Failed publickey`, `Failed none`, `Invalid user`, tareas de `CRON` o mensajes de otros programas.
 
@@ -69,6 +72,18 @@ sshd[8045]: Invalid user Failed password from 203.0.113.5 port 41200
 
 Si el programa buscara `Failed password` en cualquier parte de la línea, contaría esto como un intento fallido, aunque no lo es. Para evitarlo, el programa solo reconoce los mensajes cuando aparecen **justo después de `]: `**, es decir, al comienzo del mensaje de `sshd`. Así, el texto que inventa el atacante no se cuenta.
 
+El mismo truco sirve para falsificar la IP. Si el
+atacante usa como nombre de usuario `x from 6.6.6.6`,
+la línea queda con dos `from `:
+
+    Failed password for x from 6.6.6.6 from 203.0.113.5 port 50002
+
+La IP real siempre es la última, porque `sshd` la
+escribe al final del mensaje, después del nombre de
+usuario. Por eso el programa busca la **última**
+aparición de `from ` y no la primera, y así no le
+atribuye el intento a una IP inventada.
+
 ## Pruebas
 
 La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno:
@@ -80,6 +95,7 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 | `sin_ataques.log` | 4 días de actividad normal | 0 | (ninguna) |
 | `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 | 192.0.2.77: 27 · 198.51.100.7: 250 · 203.0.113.5: 400 · 203.0.113.99: 100 |
 | `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 | 198.51.100.7: 21 · 203.0.113.5: 20 · 203.0.113.99: 37 |
+| `inyeccion_ip.log` | IP falsa en el usuario | 2 | 198.51.100.7: 1 · 203.0.113.5: 1 |
 
 ## Limitaciones conocidas
 
