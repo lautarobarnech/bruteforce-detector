@@ -63,6 +63,14 @@ int main(int argc, char* argv[]) {
             std::string resto = linea.substr(pos + 4); 
             int n = std::stoi(resto); 
             contador += n;
+
+            // Sacar la IP: está entre "rhost=" y el próximo espacio
+            size_t posRhost = linea.find("rhost=");
+            size_t inicio = posRhost + 6;
+            size_t fin = linea.find(" ", inicio);
+            int largo = fin - inicio;
+            std::string ip = linea.substr(inicio, largo);
+            intentosPorIp[ip] += n;
         }
     }
     
