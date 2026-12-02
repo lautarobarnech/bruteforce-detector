@@ -2,47 +2,103 @@
 
 > Estado: en desarrollo
 
-Detector de ataques de fuerza bruta
-por SSH, escrito en C++.
+Detector de ataques de fuerza bruta por SSH, escrito en C++.
 
-## Qué hace
+## Estado actual
 
-Lee un archivo de log de SSH
-(`auth.log`) y detecta las IPs que
-intentaron entrar muchas veces sin
-éxito en poco tiempo. Además avisa
-si alguna de esas IPs logró entrar
-después de los intentos fallidos.
+Hoy el programa lee un archivo de log de SSH y **cuenta el total de intentos fallidos de contraseña**. Reconoce los formatos reales más comunes de OpenSSH (ver [Entrada](#entrada)) y no se deja engañar por nombres de usuario manipulados.
 
-## Cómo detecta un ataque
+Todavía **no** separa los intentos por IP, no analiza la hora de cada intento y no detecta logins exitosos. Eso es el objetivo de las próximas versiones (ver [Objetivo](#objetivo)).
 
-Una IP se marca como sospechosa si
-tiene **5 o más intentos fallidos
-dentro de una ventana de 10 minutos**.
+## Cómo compilar y usar
 
-Ambos valores se pueden cambiar
-al ejecutar el programa.
+Compilar:
 
-Si una IP sospechosa tiene un login
-exitoso posterior, se marca como
-**posible compromiso**.
+```
+g++ -std=c++17 -Wall -o bruteforce-detector src/main.cpp
+```
+
+Usar:
+
+```
+./bruteforce-detector samples/auth.log
+```
+
+Salida actual:
+
+```
+Intentos Fallidos: 13
+```
+
+Si no se indica ningún archivo, el programa muestra cómo se usa. Si el archivo no existe o no se puede abrir, muestra un error. En los dos casos termina con código de salida 1.
 
 ## Entrada
 
-Un archivo de log de SSH en formato
-estándar de Linux
-(`/var/log/auth.log`).
+Un archivo de log de SSH en formato estándar de Linux (`/var/log/auth.log` en Ubuntu y Debian).
 
-El programa usa estas líneas:
+El programa cuenta estas líneas:
 
-- `Failed password for ...`
-- `Accepted password for ...`
+| Mensaje | Suma |
+|---|---|
+| `Failed password for ...` | 1 |
+| `Failed keyboard-interactive/pam for ...` | 1 |
+| `message repeated N times: [ Failed password for ... ]` | N |
+| `PAM N more authentication failures; ...` | N |
 
-El resto de las líneas se ignora.
+El resto de las líneas se ignora, por ejemplo: `Accepted password`, `Failed publickey`, `Failed none`, `Invalid user`, tareas de `CRON` o mensajes de otros programas.
 
-## Salida
+### Protección contra log injection
 
-Ejemplo:
+En los logs, el nombre de usuario lo elige quien intenta conectarse. Un atacante puede usar como nombre de usuario el texto `Failed password`, y el log queda así:
+
+```
+sshd[8045]: Invalid user Failed password from 203.0.113.5 port 41200
+```
+
+Si el programa buscara `Failed password` en cualquier parte de la línea, contaría esto como un intento fallido, aunque no lo es. Para evitarlo, el programa solo reconoce los mensajes cuando aparecen **justo después de `]: `**, es decir, al comienzo del mensaje de `sshd`. Así, el texto que inventa el atacante no se cuenta.
+
+## Pruebas
+
+La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno:
+
+| Archivo | Contenido | Resultado esperado |
+|---|---|---|
+| `auth.log` | ataque corto, usuario que se equivoca, atacante lento | 13 |
+| `vacio.log` | archivo vacío | 0 |
+| `sin_ataques.log` | 4 días de actividad normal | 0 |
+| `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 |
+| `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 |
+
+## Limitaciones conocidas
+
+- Solo soporta el formato de log de SSH en Linux.
+- Solo se probó con logs inventados, todavía no con un log real.
+- No cuenta estos mensajes, que también indican ataques pero no dicen cuántos intentos hubo:
+  - `Disconnecting authenticating user ...: Too many authentication failures`
+  - `error: maximum authentication attempts exceeded for ...`
+- No cuenta `Invalid user X from ...`, que solo indica que se probó un usuario inexistente. El intento de contraseña que suele venir después (`Failed password for invalid user X`) sí se cuenta.
+- No cuenta, a propósito, `pam_unix(sshd:auth): authentication failure; ...`, porque suele registrar el mismo intento que un `Failed password` y se contaría dos veces.
+- Las líneas `message repeated` las genera rsyslog. Los sistemas que usan solo journald no agrupan así los mensajes.
+- En Red Hat, Fedora y CentOS el archivo se llama `/var/log/secure`.
+- Si una línea `message repeated` o `PAM ... more` viene mal formada (sin número), el programa se detiene con un error.
+
+## Objetivo
+
+Lo que va a hacer el programa cuando esté terminado.
+
+### Cómo va a detectar un ataque
+
+Una IP se marca como sospechosa si tiene **5 o más intentos fallidos dentro de una ventana de 10 minutos**. Ambos valores se van a poder cambiar al ejecutar el programa:
+
+```
+./bruteforce-detector samples/auth.log 3 5
+```
+
+(3 fallos en 5 minutos. **Todavía no implementado.**)
+
+Si una IP sospechosa tiene un login exitoso posterior, se marca como **posible compromiso**.
+
+### Salida esperada
 
 ```
 IPs sospechosas
@@ -59,38 +115,18 @@ IPs sospechosas
 Total: 1 IP sospechosa
 ```
 
-## Cómo compilar y usar
+### Notas
 
-Compilar:
-
-```
-g++ -std=c++17 -Wall -o bruteforce-detector src/main.cpp
-```
-
-Usar con valores por defecto:
-
-```
-./bruteforce-detector auth.log
-```
-
-Cambiar umbral y ventana:
-
-```
-./bruteforce-detector auth.log 3 5
-```
-
-(3 fallos en 5 minutos)
-
-## Limitaciones conocidas
-
-- Solo soporta el formato de log
-  de SSH en Linux.
-- Las fechas de `auth.log` no
-  incluyen el año, así que se asume
-  que todo el log es del mismo año.
+- Las fechas de `auth.log` no incluyen el año, así que se va a asumir que todo el log es del mismo año.
+- Algunos sistemas escriben la fecha en formato ISO 8601 (`2026-11-21T22:00:00-03:00`). Habrá que soportar los dos formatos.
 
 ## Próximas mejoras
 
-- Soporte para logs de Apache y nginx.
-- Salida en formato JSON.
-- Tests automáticos.
+1. Contar los intentos fallidos por IP.
+2. Leer la fecha y hora de cada intento y aplicar la ventana de tiempo.
+3. Detectar logins exitosos posteriores (posible compromiso).
+4. Recibir el umbral y la ventana por argumentos.
+5. Probar con un log real.
+6. Tests automáticos.
+7. Soporte para logs de Apache y nginx.
+8. Salida en formato JSON.
