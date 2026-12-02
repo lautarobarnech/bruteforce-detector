@@ -5,7 +5,7 @@
 
 
 std::string sacarIp(const std::string& linea, const std::string& marca) {
-    const size_t pos = linea.find(marca);
+    const size_t pos = linea.rfind(marca);
     const size_t inicio = pos + marca.size(); 
     const size_t fin = linea.find(" ", inicio);
     int largo = fin - inicio;
