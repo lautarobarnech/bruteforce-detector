@@ -11,7 +11,7 @@ Hoy el programa lee un archivo de log de SSH y:
 - **cuenta el total de intentos fallidos de contraseña**, y
 - **los agrupa por IP**: muestra cuántos intentos vinieron de cada dirección.
 
-Reconoce los formatos reales más comunes de OpenSSH (ver [Entrada](#entrada)) y no se deja engañar por nombres de usuario manipulados.
+Reconoce los formatos reales más comunes de OpenSSH (ver [Entrada](#entrada)), no se deja engañar por nombres de usuario manipulados y no se detiene ante líneas mal formadas (ver [Líneas mal formadas](#líneas-mal-formadas)).
 
 Todavía **no** analiza la hora de cada intento (no aplica la ventana de tiempo), no marca IPs como sospechosas según un umbral y no detecta logins exitosos. Eso es el objetivo de las próximas versiones (ver [Objetivo](#objetivo)).
 
@@ -84,9 +84,43 @@ usuario. Por eso el programa busca la **última**
 aparición de `from ` y no la primera, y así no le
 atribuye el intento a una IP inventada.
 
+### Líneas mal formadas
+
+Las líneas `message repeated` y `PAM ... more`
+traen un número: cuántos intentos representan.
+Si ese número no es válido, el programa ignora
+la línea, avisa por la salida de errores
+(`stderr`) y sigue con el resto del archivo.
+Así una sola línea rota no hace perder todo el
+análisis.
+
+Se ignoran las líneas con:
+
+- un número que falta o no es un número
+  (`repeated  times`, `repeated muchas times`)
+- un número demasiado grande para guardarlo
+  (`repeated 99999999999 times`)
+- un número negativo o cero
+  (`repeated -5 times`, `PAM 0 more`)
+
+El caso del número negativo también es un
+ataque: sin este control, alguien podría
+escribir una línea con `-50` y "borrar"
+intentos del conteo.
+
+Ejemplo de aviso:
+
+    Linea rota: Nov 21 22:02:42 servidor sshd[8020]: message repeated  times: ...
+
+Los avisos van por `stderr` y los resultados por
+`stdout`, así que se pueden separar. Por ejemplo,
+para guardar solo los resultados:
+
+    ./bruteforce-detector auth.log > resultados.txt
+
 ## Pruebas
 
-La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno:
+La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno. Los dos últimos además generan avisos por `stderr` (8 y 4, respectivamente):
 
 | Archivo | Contenido | Total esperado | Por IP |
 |---|---|---|---|
@@ -96,6 +130,8 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 | `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 | 192.0.2.77: 27 · 198.51.100.7: 250 · 203.0.113.5: 400 · 203.0.113.99: 100 |
 | `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 | 198.51.100.7: 21 · 203.0.113.5: 20 · 203.0.113.99: 37 |
 | `inyeccion_ip.log` | IP falsa en el usuario | 2 | 198.51.100.7: 1 · 203.0.113.5: 1 |
+| `stoi_roto.log` | 50 líneas con números faltantes o que no son números (8 rotas) | 57 | 192.0.2.10: 30 · 198.51.100.7: 6 · 203.0.113.5: 6 · 203.0.113.99: 15 |
+| `numeros_invalidos.log` | números gigantes, negativos y cero (4 inválidas) | 1 | 203.0.113.5: 1 |
 
 ## Limitaciones conocidas
 
@@ -108,7 +144,10 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 - No cuenta, a propósito, `pam_unix(sshd:auth): authentication failure; ...`, porque suele registrar el mismo intento que un `Failed password` y se contaría dos veces.
 - Las líneas `message repeated` las genera rsyslog. Los sistemas que usan solo journald no agrupan así los mensajes.
 - En Red Hat, Fedora y CentOS el archivo se llama `/var/log/secure`.
-- Si una línea `message repeated` o `PAM ... more` viene mal formada (sin número), el programa se detiene con un error.
+- El contador total es un `int`. Si un log trae
+  números válidos pero enormes (por ejemplo, dos
+  líneas `repeated 2000000000 times`), la suma se
+  pasa del máximo y el resultado sale mal.
 
 ## Objetivo
 
