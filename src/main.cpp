@@ -55,15 +55,20 @@ int main(int argc, char *argv[]) {
                 size_t pos = linea.find("repeated ");
                 std::string resto = linea.substr(pos + 9);
                 int n = std::stoi(resto);
-                contador += n;
 
-                // Sacar la IP: está entre "from " y el próximo espacio
-                std::string ip = sacarIp(linea, "from ");
-                intentosPorIp[ip] += n;
+                if (n >= 1) {
+                    contador += n;
+                    std::string ip = sacarIp(linea, "from ");
+                    intentosPorIp[ip] += n;
+                } else {
+                    std::cerr << "Linea con numero invalido: " << linea << "\n";
+                }
 
             } catch (const std::invalid_argument &e) {
-                // Sin número no sabemos cuánto sumar: se ignora la línea
                 std::cerr << "Linea rota: " << linea << "\n";
+                
+            } catch (const std::out_of_range &e) {
+                std::cerr << "Linea con numero invalido: " << linea << "\n";
             }
 
         } else if (contiene(linea, "]: PAM ") &&
@@ -76,15 +81,20 @@ int main(int argc, char *argv[]) {
                 size_t pos = linea.find("PAM ");
                 std::string resto = linea.substr(pos + 4);
                 int n = std::stoi(resto);
-                contador += n;
 
-                // Sacar la IP: está entre "rhost=" y el próximo espacio
-                std::string ip = sacarIp(linea, "rhost=");
-                intentosPorIp[ip] += n;
+                if (n >= 1) {
+                    contador += n;
+                    std::string ip = sacarIp(linea, "rhost=");
+                    intentosPorIp[ip] += n;
+                } else {
+                    std::cerr << "Linea con numero invalido: " << linea << "\n";
+                }
 
             } catch (const std::invalid_argument &e) {
-                // Sin número no sabemos cuánto sumar: se ignora la línea
                 std::cerr << "Linea rota: " << linea << "\n";
+                
+            } catch (const std::out_of_range &e) {
+                std::cerr << "Linea con numero invalido: " << linea << "\n";
             }
         }
     }
