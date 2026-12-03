@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
 #include <string>
 
 bool contiene(const std::string &linea, const std::string &texto) {
@@ -36,7 +37,8 @@ int main(int argc, char *argv[]) {
         if (contiene(linea, "]: Failed password for ") ||
             contiene(linea, "]: Failed keyboard-interactive/pam for ")) {
 
-            // Intento fallido de contraseña (password o keyboard-interactive): suma 1
+            // Intento fallido de contraseña (password o keyboard-interactive):
+            // suma 1
 
             contador++;
             // Sacar la IP: está entre "from " y el próximo espacio
@@ -49,28 +51,41 @@ int main(int argc, char *argv[]) {
             // rsyslog juntó varios intentos iguales: "message repeated N times"
 
             // Sacar cuántas veces se repitió el mensaje
-            size_t pos = linea.find("repeated ");
-            std::string resto = linea.substr(pos + 9);
-            int n = std::stoi(resto);
-            contador += n;
+            try {
+                size_t pos = linea.find("repeated ");
+                std::string resto = linea.substr(pos + 9);
+                int n = std::stoi(resto);
+                contador += n;
 
-            // Sacar la IP: está entre "from " y el próximo espacio
-            std::string ip = sacarIp(linea, "from ");
-            intentosPorIp[ip] += n;
+                // Sacar la IP: está entre "from " y el próximo espacio
+                std::string ip = sacarIp(linea, "from ");
+                intentosPorIp[ip] += n;
+
+            } catch (const std::invalid_argument &e) {
+                // Sin número no sabemos cuánto sumar: se ignora la línea
+                std::cerr << "Linea rota: " << linea << "\n";
+            }
 
         } else if (contiene(linea, "]: PAM ") &&
                    contiene(linea, " more authentication failures")) {
 
             // PAM avisa que hubo N fallos más en la misma conexión
 
-            size_t pos = linea.find("PAM ");
-            std::string resto = linea.substr(pos + 4);
-            int n = std::stoi(resto);
-            contador += n;
+            // Sacar cuántos fallos más hubo
+            try {
+                size_t pos = linea.find("PAM ");
+                std::string resto = linea.substr(pos + 4);
+                int n = std::stoi(resto);
+                contador += n;
 
-            // Sacar la IP: está entre "rhost=" y el próximo espacio
-            std::string ip = sacarIp(linea, "rhost=");
-            intentosPorIp[ip] += n;
+                // Sacar la IP: está entre "rhost=" y el próximo espacio
+                std::string ip = sacarIp(linea, "rhost=");
+                intentosPorIp[ip] += n;
+
+            } catch (const std::invalid_argument &e) {
+                // Sin número no sabemos cuánto sumar: se ignora la línea
+                std::cerr << "Linea rota: " << linea << "\n";
+            }
         }
     }
 

@@ -1,0 +1,50 @@
+Nov 23 03:10:02 servidor sshd[9101]: message repeated 6 times: [ Failed password for root from 203.0.113.99 port 57948 ssh2]
+Nov 23 03:10:10 servidor sshd[9102]: PAM  more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.7  user=oracle
+Nov 23 03:10:18 servidor sshd[9103]: Failed password for invalid user ubuntu from 192.0.2.10 port 55256 ssh2
+Nov 23 03:10:21 servidor sshd[9104]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.99  user=ubuntu
+Nov 23 03:10:30 servidor sshd[9105]: Failed password for oracle from 198.51.100.7 port 49838 ssh2
+Nov 23 03:10:35 servidor sshd[9106]: Invalid user ubuntu from 192.0.2.10 port 54707
+Nov 23 03:10:42 servidor sshd[9107]: Failed password for root from 198.51.100.7 port 56775 ssh2
+Nov 23 03:10:50 servidor sshd[9108]: Failed password for invalid user ubuntu from 203.0.113.5 port 44980 ssh2
+Nov 23 03:10:59 servidor sshd[9109]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.10  user=root
+Nov 23 03:11:07 servidor sshd[9110]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.99  user=ubuntu
+Nov 23 03:11:12 servidor sshd[9111]: Accepted password for ubuntu from 192.0.2.50 port 43066 ssh2
+Nov 23 03:11:17 servidor sshd[9112]: message repeated muchas times: [ Failed password for root from 192.0.2.10 port 41988 ssh2]
+Nov 23 03:11:23 servidor sshd[9113]: PAM 1 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.10  user=ubuntu
+Nov 23 03:11:25 servidor sshd[9114]: Failed password for ubuntu from 192.0.2.10 port 45506 ssh2
+Nov 23 03:11:30 servidor sshd[9115]: Failed password for root from 192.0.2.10 port 47150 ssh2
+Nov 23 03:11:37 servidor sshd[9116]: Invalid user admin from 203.0.113.5 port 53038
+Nov 23 03:11:45 servidor sshd[9117]: Failed keyboard-interactive/pam for root from 192.0.2.10 port 45451 ssh2
+Nov 23 03:11:48 servidor sshd[9118]: Failed password for oracle from 192.0.2.10 port 49104 ssh2
+Nov 23 03:11:55 servidor sshd[9119]: Failed keyboard-interactive/pam for oracle from 192.0.2.10 port 49123 ssh2
+Nov 23 03:11:58 servidor CRON[9120]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Nov 23 03:12:02 servidor sshd[9121]: Invalid user admin from 198.51.100.7 port 44957
+Nov 23 03:12:05 servidor sshd[9122]: Failed keyboard-interactive/pam for root from 203.0.113.5 port 55891 ssh2
+Nov 23 03:12:08 servidor sshd[9123]: Invalid user ubuntu from 203.0.113.99 port 40134
+Nov 23 03:12:14 servidor sshd[9124]: Failed password for oracle from 192.0.2.10 port 52099 ssh2
+Nov 23 03:12:22 servidor sshd[9125]: message repeated muchas times: [ Failed password for oracle from 203.0.113.5 port 41769 ssh2]
+Nov 23 03:12:29 servidor sshd[9126]: Failed password for invalid user test from 192.0.2.10 port 53073 ssh2
+Nov 23 03:12:30 servidor sshd[9127]: message repeated  times: [ Failed password for test from 198.51.100.7 port 53121 ssh2]
+Nov 23 03:12:38 servidor sshd[9128]: Failed password for root from 203.0.113.5 port 46840 ssh2
+Nov 23 03:12:39 servidor sshd[9129]: Accepted password for ubuntu from 192.0.2.50 port 51142 ssh2
+Nov 23 03:12:42 servidor sshd[9130]: Failed password for invalid user root from 198.51.100.7 port 58572 ssh2
+Nov 23 03:12:44 servidor sshd[9131]: PAM  more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.7  user=ubuntu
+Nov 23 03:12:47 servidor sshd[9132]: Failed password for invalid user oracle from 203.0.113.5 port 52328 ssh2
+Nov 23 03:12:53 servidor CRON[9133]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Nov 23 03:13:01 servidor sshd[9134]: message repeated 5 times: [ Failed password for root from 192.0.2.10 port 43779 ssh2]
+Nov 23 03:13:03 servidor sshd[9135]: message repeated 3 times: [ Failed password for test from 192.0.2.10 port 50218 ssh2]
+Nov 23 03:13:11 servidor sshd[9136]: Failed password for ubuntu from 198.51.100.7 port 48675 ssh2
+Nov 23 03:13:15 servidor sshd[9137]: Failed password for oracle from 203.0.113.5 port 40756 ssh2
+Nov 23 03:13:16 servidor sshd[9138]: Failed password for admin from 203.0.113.99 port 57798 ssh2
+Nov 23 03:13:25 servidor sshd[9139]: message repeated  times: [ Failed password for root from 203.0.113.99 port 48556 ssh2]
+Nov 23 03:13:29 servidor CRON[9140]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Nov 23 03:13:33 servidor sshd[9141]: PAM  more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.99  user=admin
+Nov 23 03:13:42 servidor sshd[9142]: message repeated 5 times: [ Failed password for admin from 192.0.2.10 port 46550 ssh2]
+Nov 23 03:13:47 servidor sshd[9143]: Failed password for root from 203.0.113.99 port 40915 ssh2
+Nov 23 03:13:53 servidor sshd[9144]: message repeated  times: [ Failed password for ubuntu from 192.0.2.10 port 46345 ssh2]
+Nov 23 03:13:55 servidor sshd[9145]: Failed password for ubuntu from 192.0.2.10 port 51948 ssh2
+Nov 23 03:14:03 servidor sshd[9146]: Failed password for root from 203.0.113.5 port 47433 ssh2
+Nov 23 03:14:11 servidor sshd[9147]: Accepted password for ubuntu from 192.0.2.50 port 46696 ssh2
+Nov 23 03:14:13 servidor sshd[9148]: message repeated 2 times: [ Failed password for test from 198.51.100.7 port 51272 ssh2]
+Nov 23 03:14:16 servidor sshd[9149]: Failed password for admin from 192.0.2.10 port 55664 ssh2
+Nov 23 03:14:23 servidor sshd[9150]: Failed keyboard-interactive/pam for ubuntu from 192.0.2.10 port 42842 ssh2
