@@ -31,8 +31,8 @@ int main(int argc, char *argv[]) {
     }
 
     std::string linea;
-    int contador = 0;
-    std::map<std::string, int> intentosPorIp;
+    long long contador = 0;
+    std::map<std::string, long long> intentosPorIp;
     while (std::getline(archivo, linea)) {
         if (contiene(linea, "]: Failed password for ") ||
             contiene(linea, "]: Failed keyboard-interactive/pam for ")) {

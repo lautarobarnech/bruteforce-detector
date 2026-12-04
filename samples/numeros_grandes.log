@@ -1,0 +1,2 @@
+Nov 21 22:02:42 servidor sshd[8020]: message repeated 2000000000 times: [ Failed password for root from 203.0.113.99 port 49301 ssh2]
+Nov 21 22:02:42 servidor sshd[8020]: message repeated 2000000000 times: [ Failed password for root from 203.0.113.99 port 49301 ssh2]
