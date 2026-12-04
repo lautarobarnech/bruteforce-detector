@@ -4,6 +4,27 @@
 #include <stdexcept>
 #include <string>
 
+const std::map<std::string, int> diasAntesDelMes = {
+    {"Jan", 0},   {"Feb", 31},  {"Mar", 59},  {"Apr", 90},
+    {"May", 120}, {"Jun", 151}, {"Jul", 181}, {"Aug", 212},
+    {"Sep", 243}, {"Oct", 273}, {"Nov", 304}, {"Dec", 334},
+};
+
+int segundosDelAnio(const std::string &linea) {
+
+    // Sacar cada parte de "Nov 21 22:02:40"
+    std::string mes = linea.substr(0, 3);
+    int dia = std::stoi(linea.substr(4, 2));
+    int horas = std::stoi(linea.substr(7, 2));
+    int minutos = std::stoi(linea.substr(10, 2));
+    int segundos = std::stoi(linea.substr(13, 2));
+
+    // (1 de enero = 0, 21 de noviembre = 324)
+    int diaDelAnio = diasAntesDelMes.at(mes) + dia - 1;
+
+    return diaDelAnio * 86400 + horas * 3600 + minutos * 60 + segundos;
+}
+
 bool contiene(const std::string &linea, const std::string &texto) {
     return linea.find(texto) != std::string::npos;
 }
@@ -37,9 +58,7 @@ int main(int argc, char *argv[]) {
         if (contiene(linea, "]: Failed password for ") ||
             contiene(linea, "]: Failed keyboard-interactive/pam for ")) {
 
-            // Intento fallido de contraseña (password o keyboard-interactive):
-            // suma 1
-
+            // Intento fallido de contraseña (password o keyboard-interactive): // suma 1
             contador++;
             // Sacar la IP: está entre "from " y el próximo espacio
             std::string ip = sacarIp(linea, "from ");
@@ -66,7 +85,7 @@ int main(int argc, char *argv[]) {
 
             } catch (const std::invalid_argument &e) {
                 std::cerr << "Linea rota: " << linea << "\n";
-                
+
             } catch (const std::out_of_range &e) {
                 std::cerr << "Linea con numero invalido: " << linea << "\n";
             }
@@ -92,7 +111,7 @@ int main(int argc, char *argv[]) {
 
             } catch (const std::invalid_argument &e) {
                 std::cerr << "Linea rota: " << linea << "\n";
-                
+
             } catch (const std::out_of_range &e) {
                 std::cerr << "Linea con numero invalido: " << linea << "\n";
             }
