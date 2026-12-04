@@ -132,6 +132,7 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 | `inyeccion_ip.log` | IP falsa en el usuario | 2 | 198.51.100.7: 1 · 203.0.113.5: 1 |
 | `stoi_roto.log` | 50 líneas con números faltantes o que no son números (8 rotas) | 57 | 192.0.2.10: 30 · 198.51.100.7: 6 · 203.0.113.5: 6 · 203.0.113.99: 15 |
 | `numeros_invalidos.log` | números gigantes, negativos y cero (4 inválidas) | 1 | 203.0.113.5: 1 |
+| `numeros_grandes.log` | dos números válidos que sumados no entran en un `int` | 4000000000 | 203.0.113.99: 4000000000 |
 
 ## Limitaciones conocidas
 
@@ -144,10 +145,6 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 - No cuenta, a propósito, `pam_unix(sshd:auth): authentication failure; ...`, porque suele registrar el mismo intento que un `Failed password` y se contaría dos veces.
 - Las líneas `message repeated` las genera rsyslog. Los sistemas que usan solo journald no agrupan así los mensajes.
 - En Red Hat, Fedora y CentOS el archivo se llama `/var/log/secure`.
-- El contador total es un `int`. Si un log trae
-  números válidos pero enormes (por ejemplo, dos
-  líneas `repeated 2000000000 times`), la suma se
-  pasa del máximo y el resultado sale mal.
 
 ## Objetivo
 
