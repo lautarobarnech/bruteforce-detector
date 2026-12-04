@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
         if (contiene(linea, "]: Failed password for ") ||
             contiene(linea, "]: Failed keyboard-interactive/pam for ")) {
 
-            // Intento fallido de contraseña (password o keyboard-interactive): // suma 1
+            // Intento fallido (password o keyboard-interactive): suma 1
             contador++;
             // Sacar la IP: está entre "from " y el próximo espacio
             std::string ip = sacarIp(linea, "from ");
