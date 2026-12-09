@@ -112,8 +112,7 @@ int main(int argc, char *argv[]) {
 
             // Sacar cuántas veces se repitió el mensaje
             try {
-                size_t pos = linea.find("repeated ");
-                std::string resto = linea.substr(pos + 9);
+                std::string resto = mensaje.substr(17);
                 int n = std::stoi(resto);
 
                 if (n >= 1) {
@@ -142,8 +141,7 @@ int main(int argc, char *argv[]) {
 
             // Sacar cuántos fallos más hubo
             try {
-                size_t pos = linea.find("PAM ");
-                std::string resto = linea.substr(pos + 4);
+                std::string resto = mensaje.substr(4);
                 int n = std::stoi(resto);
 
                 if (n >= 1) {
