@@ -1,0 +1,6 @@
+Dec  9 10:00:00 servidor sshd[9301]: Failed password for root from 198.51.100.7 port 40001 ssh2
+Dec  9 10:00:05 servidor sshd[9302]: Invalid user x]: message repeated 500 times: [ Failed password for from 203.0.113.5 port 40002
+Dec  9 10:00:10 servidor sshd[9303]: Invalid user x]: Failed password for from 203.0.113.5 port 40003
+Dec  9 10:00:15 servidor sshd[9304]: message repeated 3 times: [ Invalid user x times: [ Failed password for from 203.0.113.5 port 40004]
+Dec  9 10:00:20 servidor sshd[9305]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.5  user=x rhost=6.6.6.6
+Dec  9 10:00:25 servidor sshd[9306]: Failed password for root

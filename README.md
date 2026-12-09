@@ -55,34 +55,63 @@ El programa cuenta estas líneas:
 | `message repeated N times: [ Failed password for ... ]` | N |
 | `PAM N more authentication failures; ...` | N |
 
-La IP se toma del texto que sigue a la **última**
-aparición de `from ` (en los mensajes de `sshd`)
-o de `rhost=` (en los mensajes de PAM), hasta el
-próximo espacio.
+La IP se toma del texto que sigue a `from ` (en los
+mensajes de `sshd`) o a `rhost=` (en los mensajes de
+PAM), hasta el próximo espacio (ver
+[Protección contra log injection](#protección-contra-log-injection)).
 
 El resto de las líneas se ignora, por ejemplo: `Accepted password`, `Failed publickey`, `Failed none`, `Invalid user`, tareas de `CRON` o mensajes de otros programas.
 
 ### Protección contra log injection
 
-En los logs, el nombre de usuario lo elige quien intenta conectarse. Un atacante puede usar como nombre de usuario el texto `Failed password`, y el log queda así:
+En los logs, el nombre de usuario lo elige quien
+intenta conectarse, y puede escribir cualquier texto
+en él, incluso texto que imita otros mensajes del log.
 
-```
-sshd[8045]: Invalid user Failed password from 203.0.113.5 port 41200
-```
+Ejemplo: con el usuario
+`x]: message repeated 500 times: [ Failed password for`,
+la línea queda así:
 
-Si el programa buscara `Failed password` en cualquier parte de la línea, contaría esto como un intento fallido, aunque no lo es. Para evitarlo, el programa solo reconoce los mensajes cuando aparecen **justo después de `]: `**, es decir, al comienzo del mensaje de `sshd`. Así, el texto que inventa el atacante no se cuenta.
+    sshd[1]: Invalid user x]: message repeated 500 times: [ Failed password for from 203.0.113.5 port 22
 
-El mismo truco sirve para falsificar la IP. Si el
-atacante usa como nombre de usuario `x from 6.6.6.6`,
-la línea queda con dos `from `:
+Si el programa buscara los mensajes "en cualquier
+parte" de la línea, contaría 500 intentos falsos.
 
-    Failed password for x from 6.6.6.6 from 203.0.113.5 port 50002
+Para evitarlo, el programa separa cada línea en dos
+partes, usando el **primer** `]: `:
 
-La IP real siempre es la última, porque `sshd` la
-escribe al final del mensaje, después del nombre de
-usuario. Por eso el programa busca la **última**
-aparición de `from ` y no la primera, y así no le
-atribuye el intento a una IP inventada.
+    Dec  9 10:00:00 srv sshd[1]: Failed password for root from 1.2.3.4 ...
+    └──── lo escribe el sistema ────┘ └─────────── el mensaje ─────────────┘
+
+Lo que está antes lo escribe el sistema, y el atacante
+no lo puede cambiar. El mensaje que viene después
+**empieza** siempre con el texto de `sshd`
+(`Failed password for`, `Invalid user`, etc.), y el
+nombre de usuario recién aparece más adelante. Por
+eso el programa no pregunta si la línea **contiene**
+un texto, sino si el mensaje **empieza con** él. En
+el ejemplo, el mensaje empieza con `Invalid user`,
+así que no se cuenta.
+
+En las líneas `message repeated N times: [ ... ]` se
+aplica la misma regla a lo que está adentro del
+corchete: tiene que empezar con `Failed password for`.
+
+**La IP.** El atacante también puede escribir algo
+que parezca una IP en su usuario:
+
+    Failed password for x from 6.6.6.6 from 203.0.113.5 port 22
+    PAM 5 more ...; rhost=203.0.113.5  user=x rhost=6.6.6.6
+
+- En los mensajes de `sshd` el usuario va **antes**
+  de la IP real, así que se toma la **última**
+  aparición de `from `.
+- En los mensajes de PAM el usuario va **después**
+  de la IP real, así que se toma la **primera**
+  aparición de `rhost=`.
+
+Si una línea no trae IP, se ignora y se avisa por
+`stderr` (`Linea sin IP: ...`).
 
 ### Líneas mal formadas
 
@@ -120,7 +149,7 @@ para guardar solo los resultados:
 
 ## Pruebas
 
-La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno. Los dos últimos además generan avisos por `stderr` (8 y 4, respectivamente):
+La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado esperado de cada uno. Algunos además generan avisos por `stderr`, indicados en la columna Contenido:
 
 | Archivo | Contenido | Total esperado | Por IP |
 |---|---|---|---|
@@ -130,9 +159,10 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 | `solo_fallos.log` | un ataque de una hora desde 4 IPs | 777 | 192.0.2.77: 27 · 198.51.100.7: 250 · 203.0.113.5: 400 · 203.0.113.99: 100 |
 | `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 | 198.51.100.7: 21 · 203.0.113.5: 20 · 203.0.113.99: 37 |
 | `inyeccion_ip.log` | IP falsa en el usuario | 2 | 198.51.100.7: 1 · 203.0.113.5: 1 |
-| `stoi_roto.log` | 50 líneas con números faltantes o que no son números (8 rotas) | 57 | 192.0.2.10: 30 · 198.51.100.7: 6 · 203.0.113.5: 6 · 203.0.113.99: 15 |
-| `numeros_invalidos.log` | números gigantes, negativos y cero (4 inválidas) | 1 | 203.0.113.5: 1 |
+| `stoi_roto.log` | 50 líneas con números faltantes o que no son números (8 avisos) | 57 | 192.0.2.10: 30 · 198.51.100.7: 6 · 203.0.113.5: 6 · 203.0.113.99: 15 |
+| `numeros_invalidos.log` | números gigantes, negativos y cero (4 avisos) | 1 | 203.0.113.5: 1 |
 | `numeros_grandes.log` | dos números válidos que sumados no entran en un `int` | 4000000000 | 203.0.113.99: 4000000000 |
+| `inyeccion_usuario.log` | usuarios armados para imitar mensajes e IPs falsas, y una línea sin IP (1 aviso) | 6 | 198.51.100.7: 1 · 203.0.113.5: 5 |
 
 ## Limitaciones conocidas
 

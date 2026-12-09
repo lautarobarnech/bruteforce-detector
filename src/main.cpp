@@ -25,15 +25,50 @@ int segundosDelAnio(const std::string &linea) {
     return diaDelAnio * 86400 + horas * 3600 + minutos * 60 + segundos;
 }
 
-bool contiene(const std::string &linea, const std::string &texto) {
+bool contiene(const std::string &linea, 
+              const std::string &texto) {
     return linea.find(texto) != std::string::npos;
 }
 
-std::string sacarIp(const std::string &linea, const std::string &marca) {
-    const size_t pos = linea.rfind(marca);
+bool empiezaCon(const std::string &mensaje, 
+                const std::string &texto) {
+    return mensaje.substr(0, texto.size()) == texto;
+}
+
+std::string sacarMensaje(const std::string &linea) {
+    size_t pos = linea.find("]: ");
+    if (pos == std::string::npos) {
+        return "";
+    }
+    return linea.substr(pos + 3);
+}
+
+std::string sacarRepetido(const std::string &mensaje) {
+    size_t pos = mensaje.find("[ ");
+    if (pos == std::string::npos) {
+        return "";
+    }
+    return mensaje.substr(pos + 2);
+}
+
+std::string sacarIp(const std::string &linea,
+                    const std::string &marca, bool ultima) {
+    size_t pos;
+
+    if (ultima) {
+        pos = linea.rfind(marca);
+    } else {
+        pos = linea.find(marca);
+    }
+    
+    if (pos == std::string::npos) {
+        return "";
+    }
+
     const size_t inicio = pos + marca.size();
     const size_t fin = linea.find(" ", inicio);
     int largo = fin - inicio;
+    
     return linea.substr(inicio, largo);
 }
 
@@ -55,17 +90,23 @@ int main(int argc, char *argv[]) {
     long long contador = 0;
     std::map<std::string, long long> intentosPorIp;
     while (std::getline(archivo, linea)) {
-        if (contiene(linea, "]: Failed password for ") ||
-            contiene(linea, "]: Failed keyboard-interactive/pam for ")) {
+        std::string mensaje = sacarMensaje(linea);
+        
+        if (empiezaCon(mensaje, "Failed password for ") ||
+            empiezaCon(mensaje, "Failed keyboard-interactive/pam for ")) {
 
-            // Intento fallido (password o keyboard-interactive): suma 1
-            contador++;
             // Sacar la IP: está entre "from " y el próximo espacio
-            std::string ip = sacarIp(linea, "from ");
-            intentosPorIp[ip]++;
-
-        } else if (contiene(linea, "]: message repeated ") &&
-                   contiene(linea, "[ Failed password for ")) {
+            std::string ip = sacarIp(linea, "from ", true);
+            if (ip == "") {
+                std::cerr << "Linea sin IP: " << linea << "\n";
+            } else {
+                // Intento fallido (password o keyboard-interactive): suma 1
+                contador++;
+                intentosPorIp[ip]++;
+            }
+            
+        } else if (empiezaCon(mensaje, "message repeated ") &&
+                   empiezaCon(sacarRepetido(mensaje), "Failed password for ")) {
 
             // rsyslog juntó varios intentos iguales: "message repeated N times"
 
@@ -76,9 +117,13 @@ int main(int argc, char *argv[]) {
                 int n = std::stoi(resto);
 
                 if (n >= 1) {
-                    contador += n;
-                    std::string ip = sacarIp(linea, "from ");
-                    intentosPorIp[ip] += n;
+                    std::string ip = sacarIp(linea, "from ", true);
+                    if (ip == "") {
+                        std::cerr << "Linea sin IP: " << linea << "\n";
+                    } else {
+                        contador += n;
+                        intentosPorIp[ip] += n;
+                    }
                 } else {
                     std::cerr << "Linea con numero invalido: " << linea << "\n";
                 }
@@ -90,8 +135,8 @@ int main(int argc, char *argv[]) {
                 std::cerr << "Linea con numero invalido: " << linea << "\n";
             }
 
-        } else if (contiene(linea, "]: PAM ") &&
-                   contiene(linea, " more authentication failures")) {
+        } else if (empiezaCon(mensaje, "PAM ") &&
+                   contiene(mensaje, " more authentication failures")) {
 
             // PAM avisa que hubo N fallos más en la misma conexión
 
@@ -102,9 +147,13 @@ int main(int argc, char *argv[]) {
                 int n = std::stoi(resto);
 
                 if (n >= 1) {
-                    contador += n;
-                    std::string ip = sacarIp(linea, "rhost=");
-                    intentosPorIp[ip] += n;
+                    std::string ip = sacarIp(linea, "rhost=", false);
+                    if (ip == "") {
+                        std::cerr << "Linea sin IP: " << linea << "\n";
+                    } else {
+                        contador += n;
+                        intentosPorIp[ip] += n;
+                    }
                 } else {
                     std::cerr << "Linea con numero invalido: " << linea << "\n";
                 }
