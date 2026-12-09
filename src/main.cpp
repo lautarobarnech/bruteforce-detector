@@ -113,9 +113,10 @@ int main(int argc, char *argv[]) {
             // Sacar cuántas veces se repitió el mensaje
             try {
                 std::string resto = mensaje.substr(17);
-                int n = std::stoi(resto);
+                size_t usados;
+                int n = std::stoi(resto, &usados);
 
-                if (n >= 1) {
+                if (n >= 1 && empiezaCon(resto.substr(usados), " times:")) {
                     std::string ip = sacarIp(linea, "from ", true);
                     if (ip == "") {
                         std::cerr << "Linea sin IP: " << linea << "\n";
@@ -142,9 +143,10 @@ int main(int argc, char *argv[]) {
             // Sacar cuántos fallos más hubo
             try {
                 std::string resto = mensaje.substr(4);
-                int n = std::stoi(resto);
+                size_t usados;
+                int n = std::stoi(resto, &usados);
 
-                if (n >= 1) {
+                if (n >= 1 && empiezaCon(resto.substr(usados), " more ")) {
                     std::string ip = sacarIp(linea, "rhost=", false);
                     if (ip == "") {
                         std::cerr << "Linea sin IP: " << linea << "\n";

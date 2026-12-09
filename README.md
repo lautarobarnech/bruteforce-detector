@@ -131,6 +131,8 @@ Se ignoran las líneas con:
   (`repeated 99999999999 times`)
 - un número negativo o cero
   (`repeated -5 times`, `PAM 0 more`)
+- un número pegado a otro texto
+  (`repeated 3x times`, `PAM 2x more`)
 
 El caso del número negativo también es un
 ataque: sin este control, alguien podría
@@ -160,7 +162,7 @@ La carpeta `samples/` tiene logs de prueba **inventados**, con el resultado espe
 | `raro.log` | casos difíciles: mensajes repetidos, PAM, keyboard-interactive, log injection, otra aplicación | 78 | 198.51.100.7: 21 · 203.0.113.5: 20 · 203.0.113.99: 37 |
 | `inyeccion_ip.log` | IP falsa en el usuario | 2 | 198.51.100.7: 1 · 203.0.113.5: 1 |
 | `stoi_roto.log` | 50 líneas con números faltantes o que no son números (8 avisos) | 57 | 192.0.2.10: 30 · 198.51.100.7: 6 · 203.0.113.5: 6 · 203.0.113.99: 15 |
-| `numeros_invalidos.log` | números gigantes, negativos y cero (4 avisos) | 1 | 203.0.113.5: 1 |
+| `numeros_invalidos.log` | números gigantes, negativos, cero y pegados a otro texto (6 avisos) | 1 | 203.0.113.5: 1 |
 | `numeros_grandes.log` | dos números válidos que sumados no entran en un `int` | 4000000000 | 203.0.113.99: 4000000000 |
 | `inyeccion_usuario.log` | usuarios armados para imitar mensajes e IPs falsas, y una línea sin IP (1 aviso) | 6 | 198.51.100.7: 1 · 203.0.113.5: 5 |
 

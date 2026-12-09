@@ -3,3 +3,5 @@ Nov 21 22:02:42 servidor sshd[8020]: message repeated 99999999999 times: [ Faile
 Nov 21 22:02:43 servidor sshd[8021]: message repeated -5 times: [ Failed password for root from 203.0.113.99 port 49301 ssh2]
 Nov 21 22:02:44 servidor sshd[8022]: message repeated 0 times: [ Failed password for root from 203.0.113.99 port 49301 ssh2]
 Nov 21 22:02:40 servidor sshd[8019]: PAM -3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.7  user=root
+Nov 21 22:02:45 servidor sshd[8023]: message repeated 3x times: [ Failed password for root from 203.0.113.99 port 49301 ssh2]
+Nov 21 22:02:46 servidor sshd[8024]: PAM 2x more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.7  user=root
